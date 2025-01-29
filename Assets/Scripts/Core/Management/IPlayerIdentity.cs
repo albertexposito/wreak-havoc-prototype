@@ -18,7 +18,7 @@ public interface IPlayerIdentity
 
 
     // METHODS
-    BasePlayerCharacter CurrentCharacter { get; }
-    public void SetCharacter(BasePlayerCharacter character);
+    PhotonCharacter CurrentCharacter { get; }
+    public void SetCharacter(PhotonCharacter character);
 
 }

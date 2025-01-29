@@ -21,7 +21,7 @@ public class PhotonPlayerIdentity : NetworkBehaviour, IPlayerIdentity
 
     public PlayerRef PlayerRef => Object.InputAuthority;
     public int CurrentLives => throw new NotImplementedException();
-    public BasePlayerCharacter CurrentCharacter { get; private set; }
+    public PhotonCharacter CurrentCharacter { get; private set; }
 
 
     #region NETWORK VARIABLES
@@ -69,25 +69,35 @@ public class PhotonPlayerIdentity : NetworkBehaviour, IPlayerIdentity
 
         Runner.SetIsSimulated(characterNetworkObject, Runner.IsServer);
 
-        CurrentCharacter = characterNetworkObject.GetComponent<BasePlayerCharacter>();
+        CurrentCharacter = characterNetworkObject.GetComponent<PhotonCharacter>();
+        CurrentCharacter.InitializeCharacter(this);
     }
 
 
-    public void GetInputForPlayerIdentityAndPassToCharacter()
+    public void GetInputForPlayerIdentityAndUpdateCharacter()
     {
-        if (!Runner.IsServer)
-            return;
+        //if (!Runner.IsServer)
+        //    return;
 
-
+        LocalPlayerGameplayInputData convertedInputData = default;
+        
         if(Runner.TryGetInputForPlayer(Object.InputAuthority, out PhotonGameplayInputData retrievedInputData))
         {
-            LocalPlayerGameplayInputData convertedInputData = retrievedInputData.ConvertToLocalGameplayPlayerInputData();
-
-            CurrentCharacter.SetInput(convertedInputData);
-
-            CurrentCharacter.CharacterUpdate();
+            convertedInputData = retrievedInputData.ConvertToLocalGameplayPlayerInputData();
         }
 
+        CurrentCharacter.UpdateCharacter(convertedInputData);
+
+    }
+
+    public void PerformLocalPlayerPrediction(LocalPlayerGameplayInputData inputData)
+    {
+        Debug.Log($"[PHOTON][PREDICTION] - Current Character is null: {CurrentCharacter == null}");
+
+        if(CurrentCharacter == null)
+            CurrentCharacter = CharacterNetworkObject.GetComponent<PhotonCharacter>();
+
+        CurrentCharacter.UpdateCharacter(inputData);
     }
 
     #region RPCs
@@ -125,6 +135,11 @@ public class PhotonPlayerIdentity : NetworkBehaviour, IPlayerIdentity
     private void RPC_BroadcastPlayerReadyChange(PlayerRef playerRefWithNewNickname)
     {
         OnReadyStateChanged?.Invoke(IsReady);
+    }
+
+    public void SetCharacter(PhotonCharacter character)
+    {
+        throw new NotImplementedException();
     }
 
     #endregion RPCs

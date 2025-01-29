@@ -340,7 +340,7 @@ MonoBehaviour:
   m_Script: {fileID: 11500000, guid: 195460dbb23328245993d79795ba82c5, type: 3}
   m_Name: 
   m_EditorClassIdentifier: 
-  _playerCharacterPrefab: {fileID: 421254143818945784, guid: 4aa422642596d534c9638d177fb81552, type: 3}
+  _playerCharacterPrefab: {fileID: 421254143818945784, guid: 7a7f453fad930854c8384cfa4acddc39, type: 3}
 --- !u!114 &1516664042
 MonoBehaviour:
   m_ObjectHideFlags: 0

@@ -5,12 +5,11 @@ using UnityEngine;
 public class BaseCharacterController : MonoBehaviour
 {
     private Rigidbody _rb;
-    private Collider _collider;
 
     public float MaxSpeed { get => _maxSpeed; }
 
     private float _maxSpeed = 7;
-    private float _maxSpeedSqr;
+    // private float _maxSpeedSqr;
 
     public float CurrentSpeed { get => Utils.GetXZMagnitudeFromVector(_rb.velocity); }
 
@@ -20,53 +19,48 @@ public class BaseCharacterController : MonoBehaviour
     public float rotationSpeed = 1080; // Degrees per second
     private Vector3 _currentVelocityDamp; // ref velocity for the smoothDamp
 
+    //private void Awake()
+    //{
+    //    _collider = GetComponent<Collider>();
+    //    _rb = GetComponent<Rigidbody>();
 
-    //[Header("Dashing")]
-    //public float dashSpeed = 30;
-    //public float dashTime = 0.2f;
-    //public float dashCooldownTime = 2;
+    //    _maxSpeedSqr = _maxSpeed * _maxSpeed;
+    //}
 
-    //private bool _dashing;
-    //private float _dashCooldown;
-
-
-
-    private void Awake()
+    public void Initialize(Rigidbody rb)
     {
-        _collider = GetComponent<Collider>();
-        _rb = GetComponent<Rigidbody>();
-
-        _maxSpeedSqr = _maxSpeed * _maxSpeed;
+        _rb = rb;
     }
 
-    public void PerformMovement(Vector2 movementDirection, Vector2 rotationDirection)
+    public void PerformMovement(Vector2 movementDirection, Vector2 rotationDirection, float deltaTime = -1)
     {
         //UpdateLogic();
 
         Vector3 movementDirectionXZ = Utils.GetXZVectorFromInputVector(movementDirection);
 
-        Move(movementDirectionXZ);
+        if (deltaTime == -1)
+            deltaTime = Time.fixedDeltaTime;
+
+        Move(movementDirectionXZ, deltaTime);
         Rotate(rotationDirection);
 
     }
 
-    //private void UpdateLogic()
-    //{
-    //    // TODO move this out of her
-    //    // Dash should be an ability on itself
-    //    if (_dashCooldown > 0)
-    //        _dashCooldown -= Time.fixedDeltaTime;
-    //}
-
-
-    private void Move(Vector3 movementDirection)
+    private void Move(Vector3 movementDirection, float deltaTime = -1)
     {
         Vector3 targetVelocity = movementDirection * _maxSpeed;
 
         float smoothTime = _maxSpeed / acceleration;
-        Vector3 velocity = Vector3.SmoothDamp(_rb.velocity, targetVelocity, ref _currentVelocityDamp, smoothTime);
+
+        Vector3 velocity = Vector3.SmoothDamp(_rb.velocity, targetVelocity, ref _currentVelocityDamp, smoothTime, 1000, deltaTime);
+        
+        // Vector3 velocity = targetVelocity;
+
 
         SetVelocity(velocity);
+
+        Debug.Log($"Setting velocity | velocity: {velocity} | target velocity: {targetVelocity}");
+
     }
 
 
@@ -83,21 +77,6 @@ public class BaseCharacterController : MonoBehaviour
         _rb.MoveRotation(rotation);
     }
 
-
-    //public void Dash(Vector3 movementDirection)
-    //{
-    //    Vector3 movementDirectionXZ = Utils.GetXZVectorFromInputVector(movementDirection);
-
-    //    if (_dashCooldown <= 0)
-    //    {
-    //        if (movementDirectionXZ.magnitude < 0.1)
-    //            movementDirectionXZ = _rb.transform.forward;
-
-    //        _dashCooldown = dashCooldownTime;
-    //        SetVelocity(movementDirectionXZ * dashSpeed);
-    //    }
-
-    //}
 
     public void SetPositionAndRotationFromTransform(Transform destinationTransform)
     {
@@ -116,6 +95,8 @@ public class BaseCharacterController : MonoBehaviour
 
         _rb.velocity = finalVelocity;
 
+        //Debug.Log($"Setting velocity | RB.velocity: {_rb.velocity} | finalVelocity: {finalVelocity}");
+
     }
 
     public void ResetVelocity()
@@ -133,7 +114,6 @@ public class BaseCharacterController : MonoBehaviour
     {
 
         _rb.detectCollisions = false;
-        //_collider.enabled = false;
 
         // Rigidbody speed variables
         ResetVelocity();
@@ -144,7 +124,6 @@ public class BaseCharacterController : MonoBehaviour
     public void EnableCharacterController()
     {
 
-        //_collider.enabled = true;
         _rb.detectCollisions = true;
 
         _rb.constraints = RigidbodyConstraints.FreezeRotation;

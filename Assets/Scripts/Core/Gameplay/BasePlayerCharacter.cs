@@ -7,6 +7,8 @@ using UnityEngine.TextCore.Text;
 public class BasePlayerCharacter : MonoBehaviour
 {
 
+    public CapsuleCollider hitbox;
+
     public string CharacterStateName { get => _characterStateMachine.CurrentStateName; }
 
     public UnityEvent<BasePlayerCharacter> OnPlayerDied;
@@ -16,7 +18,7 @@ public class BasePlayerCharacter : MonoBehaviour
     public CharacterModelHandler CharacterModelHandler { get => _characterModelHandler; }
     private CharacterModelHandler _characterModelHandler;
 
-    // TODO -> This should be in the player identity, regardless of local or online gameplay
+    // TODO -> This should be set in the player identity, regardless of local or online gameplay
     public LocalPlayerGameplayInputHandler PlayerInputHandler { get => _playerInputHandler; }
     private LocalPlayerGameplayInputHandler _playerInputHandler;
 
@@ -60,14 +62,16 @@ public class BasePlayerCharacter : MonoBehaviour
         _characterStateMachine = GetComponent<BaseCharacterStateMachine>();
     }
 
-    public void InitializePlayer(Player localPlayer)
+    public void InitializePlayer(IPlayerIdentity player)
     {
-        if(localPlayer != null && localPlayer.PlayerInput)
-            _playerInputHandler.Initialize(localPlayer.PlayerInput);
+        // THIS SHOULDN'T BE USED ANYMORE!
+
+        //if(localPlayer != null && localPlayer.PlayerInput)
+        //    _playerInputHandler.Initialize(localPlayer.PlayerInput);
 
         _characterStateMachine.InitializeStateMachine(this);
 
-        _characterModelHandler.SetMeshColor(localPlayer != null ? localPlayer.PlayerIndex : 0);
+        _characterModelHandler.SetMeshColor(player != null ? player.PlayerIndex : 0);
 
         _rangedAttackController.Initialize(this);
         _meleeAttackController.Initialize(this);
@@ -79,7 +83,23 @@ public class BasePlayerCharacter : MonoBehaviour
 
     }
 
+    public void InitializePlayer(IPlayerIdentity player, ICharacter charRoot)
+    {
 
+        _characterStateMachine.InitializeStateMachine(this);
+
+        _characterModelHandler.SetMeshColor(player != null ? player.PlayerIndex : 0);
+
+        _rangedAttackController.Initialize(this);
+        _meleeAttackController.Initialize(this);
+        _dashAbility.Initialize(this);
+
+        _damageableElement.OnDamageTaken.AddListener(OnDamageTaken);
+
+        _healthHandler.OnEntityDied.AddListener(PlayerDied);
+
+        _characterController.Initialize(charRoot.Rigidbody);
+    }
 
     public void OnDamageTaken(DamageData damageData)
     {

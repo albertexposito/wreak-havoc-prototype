@@ -30,10 +30,13 @@ public class PhotonGameInitializer : NetworkBehaviour, IGameInitializer
 
     public override void Spawned()
     {
+
         _sessionInfo = FindObjectOfType<PhotonSessionInfoController>();
 
         _characterSpawner = FindObjectOfType<PhotonCharacterSpawner>();
         _gameplayManager = FindObjectOfType<PhotonGameplayController>();
+
+        Runner.SetIsSimulated(GetComponentInParent<NetworkObject>(), true);
 
         LoadGameStage();
     }
@@ -46,6 +49,7 @@ public class PhotonGameInitializer : NetworkBehaviour, IGameInitializer
         string stageName = "Battlefield";
 
         AsyncOperation ao = SceneManager.LoadSceneAsync(stageName, LoadSceneMode.Additive);
+
 
         ao.completed += LevelLoaded;
     }

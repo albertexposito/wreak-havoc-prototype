@@ -15,7 +15,7 @@ public class LocalCharacterSpawner : MonoBehaviour
         foreach (IPlayerIdentity player in players)
         {
             BasePlayerCharacter playerChar = InstantiateCharacter(/*spawnPoints[player.playerIndex]*/);
-            player.SetCharacter(playerChar);
+            // player.SetCharacter(playerChar);
         }
     }
 

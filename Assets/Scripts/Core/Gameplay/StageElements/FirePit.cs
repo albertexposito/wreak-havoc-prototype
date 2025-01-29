@@ -54,7 +54,7 @@ public class FirePit : MonoBehaviour
 
     public void ActivateFirePit()
     {
-        Debug.Log($"[FirePit] - FirePit enabled!");
+        // Debug.Log($"[FirePit] - FirePit enabled!");
 
         _firePitEnabled = true;
 
@@ -65,7 +65,7 @@ public class FirePit : MonoBehaviour
 
     public void DeactivateFirePit()
     {
-        Debug.Log($"[FirePit] - FirePit disabled!");
+        // Debug.Log($"[FirePit] - FirePit disabled!");
 
 
         _firePitEnabled = false;

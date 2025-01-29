@@ -3,20 +3,27 @@ using System.Collections.Generic;
 using UnityEngine;
 using UnityEngine.Events;
 
-public class HealthHandler : MonoBehaviour
+public class HealthHandler : MonoBehaviour, IHealthHandler
 {
 
-    public UnityEvent<int, int> OnHealthChanged;
+    public UnityEvent<int, int> OnHealthChanged => _onHealthChanged;
+    [SerializeField] private UnityEvent<int, int> _onHealthChanged;
 
     // Damage data of the killing hit
-    public UnityEvent<DamageData> OnEntityDied;
+    public UnityEvent<DamageData> OnEntityDied => _onEntityDied;
+    [SerializeField] private UnityEvent<DamageData> _onEntityDied;
 
-    public bool IsCharacterDead;
+    private bool _isCharacterDead;
 
     public int MaxHealth { get => _maxHealth; }
     [SerializeField][Min(1)] private int _maxHealth;
 
     public int CurrentHealth { get => _currentHealth; }
+
+
+
+    public bool IsCharacterDead => _isCharacterDead;
+
     private int _currentHealth;
 
 
@@ -24,31 +31,31 @@ public class HealthHandler : MonoBehaviour
     {
         _maxHealth = maxHealth;
 
-        OnHealthChanged?.Invoke(_currentHealth, _maxHealth);
+        _onHealthChanged?.Invoke(_currentHealth, _maxHealth);
     }
 
     public void SetCurrentHealth(int currentHealth)
     {
         _currentHealth = currentHealth;
 
-        OnHealthChanged?.Invoke(_currentHealth, _maxHealth);
+        _onHealthChanged?.Invoke(_currentHealth, _maxHealth);
     }
 
     public void RestoreHealth()
     {
         _currentHealth = _maxHealth;
 
-        OnHealthChanged?.Invoke(_currentHealth, _maxHealth);
+        _onHealthChanged?.Invoke(_currentHealth, _maxHealth);
     }
 
     public void DealDamage(DamageData damageData)
     {
         _currentHealth -= damageData.damageAmount;
 
-        OnHealthChanged?.Invoke(_currentHealth, _maxHealth);
+        _onHealthChanged?.Invoke(_currentHealth, _maxHealth);
 
         if (_currentHealth <= 0)
-            OnEntityDied?.Invoke(damageData);
+            _onEntityDied?.Invoke(damageData);
     }
 
 

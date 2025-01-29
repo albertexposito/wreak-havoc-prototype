@@ -27,6 +27,7 @@ public class Player : MonoBehaviour, IPlayerIdentity
 
     public int CurrentLives { get => _lives; }
 
+    PhotonCharacter IPlayerIdentity.CurrentCharacter => throw new NotImplementedException();
 
     public event Action<Player> OnPlayerDied;
     public event Action<int, IPlayerIdentity> OnPlayerLivesChange;
@@ -70,6 +71,11 @@ public class Player : MonoBehaviour, IPlayerIdentity
         if (_lives == 0)
             OnPlayerDied?.Invoke(this);
 
+    }
+
+    public void SetCharacter(PhotonCharacter character)
+    {
+        throw new NotImplementedException();
     }
     #endregion
 

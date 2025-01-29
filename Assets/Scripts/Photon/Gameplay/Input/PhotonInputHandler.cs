@@ -11,6 +11,8 @@ public class PhotonInputHandler : MonoBehaviour
 
     private LocalPlayerGameplayInputHandler _playerGameplayInputHandler;
 
+    public static LocalPlayerGameplayInputData LocalPlayerGameplayInputData { get; private set; }
+
     private void Awake()
     {
         _playerGameplayInputHandler = GetComponent<LocalPlayerGameplayInputHandler>();
@@ -38,6 +40,7 @@ public class PhotonInputHandler : MonoBehaviour
         PhotonGameplayInputData photonInputData = ConvertLocalInputDataToPhotonInputData( _playerGameplayInputHandler.GameplayInputData);
 
         input.Set(photonInputData);
+        LocalPlayerGameplayInputData = _playerGameplayInputHandler.GameplayInputData;
 
         //Debug.Log($"[FUSION][INPUT][LOCAL] | {photonInputData}");
     }

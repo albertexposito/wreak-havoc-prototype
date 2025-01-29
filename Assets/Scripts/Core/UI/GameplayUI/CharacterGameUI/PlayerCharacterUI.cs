@@ -26,7 +26,7 @@ public class PlayerCharacterUI : MonoBehaviour
     {
 
         _player = player;
-        _character = player.CurrentCharacter;
+        // _character = player.CurrentCharacter;
 
         _playerName.text = _player.PlayerName != string.Empty ? _player.PlayerName : "UNNAMED";
 
