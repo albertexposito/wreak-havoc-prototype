@@ -60,7 +60,7 @@ public class Rocket : BaseProjectileLogic
     {
 
         Vector3 velocity = _direction * _projectileSpeed;
-        _rb.velocity = velocity;
+        _rb.linearVelocity = velocity;
 
 
         _projectileSpeed += _projectileAcceleration * deltaTime;
@@ -191,7 +191,7 @@ public class Rocket : BaseProjectileLogic
 
         gameObject.SetActive(false);
 
-        _rb.velocity = Vector3.zero;
+        _rb.linearVelocity = Vector3.zero;
 
         OnProjectileDestroyed?.Invoke();
     }

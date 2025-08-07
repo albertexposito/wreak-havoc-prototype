@@ -12,7 +12,7 @@ public class BaseCharacterController : MonoBehaviour
     private float _maxSpeed = 7;
     private float _maxSpeedSqr;
 
-    public float CurrentSpeed { get => Utils.GetXZMagnitudeFromVector(_rb.velocity); }
+    public float CurrentSpeed { get => Utils.GetXZMagnitudeFromVector(_rb.linearVelocity); }
 
     public Vector3 CharacterForwardDirection { get => _rb.transform.forward; }
 
@@ -64,7 +64,7 @@ public class BaseCharacterController : MonoBehaviour
         Vector3 targetVelocity = movementDirection * _maxSpeed;
 
         float smoothTime = _maxSpeed / acceleration;
-        Vector3 velocity = Vector3.SmoothDamp(_rb.velocity, targetVelocity, ref _currentVelocityDamp, smoothTime);
+        Vector3 velocity = Vector3.SmoothDamp(_rb.linearVelocity, targetVelocity, ref _currentVelocityDamp, smoothTime);
 
         SetVelocity(velocity);
     }
@@ -110,11 +110,11 @@ public class BaseCharacterController : MonoBehaviour
     {
         Vector3 finalVelocity = new Vector3(
             velocity.x,
-            (overrideYVelocity ? velocity.y : _rb.velocity.y),
+            (overrideYVelocity ? velocity.y : _rb.linearVelocity.y),
             velocity.z
         );
 
-        _rb.velocity = finalVelocity;
+        _rb.linearVelocity = finalVelocity;
 
     }
 
@@ -122,7 +122,7 @@ public class BaseCharacterController : MonoBehaviour
     {
         Debug.Log("Resetting velocity");
 
-        _rb.velocity = Vector3.zero;
+        _rb.linearVelocity = Vector3.zero;
         _rb.angularVelocity = Vector3.zero;
         _currentVelocityDamp = Vector3.zero;
 
